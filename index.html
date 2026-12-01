@@ -221,10 +221,13 @@ let landmarker=null;
 const V='0.10.14';
 (async()=>{
   try{
-    const m=await import(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${V}/vision_bundle.mjs`);
-    window.__mp=m;
-    const fs=await m.FilesetResolver.forVisionTasks(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${V}/wasm`);
-    const opts=d=>({baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',delegate:d},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.5,minTrackingConfidence:.5});
+    // Native app bundles MediaPipe under ./mp (offline); the website loads it from the CDN.
+    const LOCAL=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+    const CDN=`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${V}`;
+    const m=await import(LOCAL?'./mp/vision_bundle.mjs':`${CDN}/vision_bundle.mjs`);
+    const fs=await m.FilesetResolver.forVisionTasks(LOCAL?new URL('./mp/wasm',location.href).href:`${CDN}/wasm`);
+    const MODEL=LOCAL?'./mp/pose_landmarker_lite.task':'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
+    const opts=d=>({baseOptions:{modelAssetPath:MODEL,delegate:d},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.5,minTrackingConfidence:.5});
     try{landmarker=await m.PoseLandmarker.createFromOptions(fs,opts('GPU'))}catch(e){landmarker=await m.PoseLandmarker.createFromOptions(fs,opts('CPU'))}
     $('status').textContent='Ready.';
   }catch(e){$('status').textContent='Could not load pose model — check internet. ('+e.message+')'}

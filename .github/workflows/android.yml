@@ -1,0 +1,35 @@
+name: Build Android APK
+on:
+  push:
+    branches: [main]
+    paths: ['index.html', 'android/**', 'package*.json', 'capacitor.config.json', 'scripts/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - run: npm ci
+      - run: npm run build:www
+      - run: npx cap sync android
+      - name: Build debug APK
+        working-directory: android
+        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+      - name: Rename APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk RepTracker-${{ github.run_number }}.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: RepTracker-apk, path: 'RepTracker-*.apk' }
+      - name: Publish as "latest" release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-latest
+          name: Rep Tracker Android (latest build)
+          body: "Debug build #${{ github.run_number }} — install on Android: download the APK, open it, allow 'Install unknown apps' for your browser."
+          files: 'RepTracker-*.apk'
+          make_latest: true

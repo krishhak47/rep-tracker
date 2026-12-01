@@ -1,0 +1,6 @@
+{
+  "appId": "com.krishkarayil.reptracker",
+  "appName": "Rep Tracker",
+  "webDir": "www",
+  "android": { "allowMixedContent": false }
+}
