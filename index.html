@@ -45,6 +45,20 @@ font:800 17px "Barlow Condensed",sans-serif;cursor:pointer;min-height:64px}
 .form{position:absolute;left:12px;right:12px;bottom:12px;border-radius:14px;padding:12px 14px;font:700 17px Inter,sans-serif;pointer-events:none;text-align:center;box-shadow:0 4px 18px #0008}
 .form.ok{background:#1fae5bee;color:#fff}.form.bad{background:#e5402ff0;color:#fff;animation:pulse .5s}
 @keyframes pulse{0%{transform:scale(1.04)}100%{transform:scale(1)}}
+.guide{position:absolute;inset:0;display:none;flex-direction:column;background:var(--bg);padding:14px;z-index:5;cursor:pointer}
+.guide.on{display:flex}
+.guide .gh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.guide .gh b{font:800 22px "Barlow Condensed",sans-serif;color:var(--c)}
+.guide .gh span{font-size:13px;color:var(--mute)}
+.guide svg{flex:1;width:100%;min-height:0}
+.guide .gc{font:600 17px/1.35 Inter,sans-serif;text-align:center;min-height:2.7em}
+.guide .dots{display:flex;gap:6px;margin-top:10px}
+.guide .dots i{flex:1;height:5px;border-radius:3px;background:var(--line);overflow:hidden}
+.guide .dots i b{display:block;height:100%;width:0;background:var(--c)}
+.guide .dots i.done b{width:100%}
+.guide .dots i.now b{animation:fill var(--d) linear forwards}
+@keyframes fill{to{width:100%}}
+.guide button{position:absolute;right:12px;bottom:12px;min-height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 13px Inter}
 .cd{position:absolute;inset:0;display:none;place-items:center;font:800 140px "Barlow Condensed";color:var(--acc);background:#0008}
 .ph{position:absolute;inset:0;display:grid;place-items:end center;text-align:center;padding:24px 24px 40px;color:var(--mute);background:#000}
 .stage:has(.ph:not(.hide)) .hud{opacity:.35}
@@ -90,13 +104,16 @@ textarea{width:100%;min-height:90px;background:var(--bg);color:var(--ink);border
     <div class="hud"><div class="count" id="count">0<small id="exName"></small></div><div class="phase" id="phase">—<br><span id="ang"></span></div></div>
     <div class="form hide" id="form" role="status" aria-live="polite"></div>
     <div class="cd" id="cd">3</div>
+    <div class="guide" id="guide" aria-live="polite"></div>
   </div>
   <div class="row">
     <button class="btn pri grow" id="startBtn">Start</button>
     <button class="btn" id="flipBtn" title="Switch camera">Flip cam</button>
+    <button class="btn" id="guideBtn">Guide</button>
     <label class="s">Target <input type="number" id="target" min="0" value="0"></label>
   </div>
   <div class="row">
+    <label class="s"><input type="checkbox" id="showGuide" checked> Guide before set</label>
     <label class="s"><input type="checkbox" id="voice" checked> Voice count</label>
     <label class="s"><input type="checkbox" id="skel" checked> Skeleton</label>
     <label class="s"><input type="checkbox" id="strict"> Strict (skip bad reps)</label>
@@ -249,6 +266,88 @@ function warn(msg){badge(false,msg);const n=performance.now();
 function sayWarn(m){if(!$('voice').checked)return;try{const u=new SpeechSynthesisUtterance(m.split('—')[0]);u.rate=1.1;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 function renderGB(){$('gb').textContent=`✓ ${good} good · ⚠ ${bad} flagged`}
 
+// ---------- guide: 3-step stick-figure posture cards ----------
+// Poses are side-view joint points in a 200x120 box, facing right; ground at y=110.
+const PU={top:{h:[163,71],sh:[150,77],el:[150,93],wr:[150,108],hp:[100,87],kn:[70,93],an:[40,100]},
+  bot:{h:[166,93],sh:[152,98],el:[134,92],wr:[150,108],hp:[100,101],kn:[70,102],an:[40,104]}};
+const POSES={
+  pu:PU,
+  knee:{top:{h:[163,71],sh:[150,77],el:[150,93],wr:[150,108],hp:[112,93],kn:[80,108],an:[55,92]},
+        bot:{h:[166,92],sh:[152,97],el:[134,92],wr:[150,108],hp:[115,103],kn:[80,108],an:[55,92]}},
+  incline:{top:{h:[163,47],sh:[150,53],el:[150,67],wr:[150,80],hp:[100,78],kn:[70,93],an:[40,108]},
+           bot:{h:[166,64],sh:[152,70],el:[134,66],wr:[150,80],hp:[100,88],kn:[70,98],an:[40,108]}},
+  decline:{top:{h:[163,71],sh:[150,77],el:[150,93],wr:[150,108],hp:[100,81],kn:[70,83],an:[40,85]},
+           bot:{h:[166,93],sh:[152,98],el:[134,92],wr:[150,108],hp:[100,92],kn:[70,88],an:[40,85]}},
+  pike:{top:{h:[146,93],sh:[140,84],el:[145,96],wr:[150,108],hp:[100,48],kn:[78,78],an:[58,108]},
+        bot:{h:[151,103],sh:[143,95],el:[132,98],wr:[150,108],hp:[100,52],kn:[78,80],an:[58,108]}},
+  squat:{up:{h:[100,22],sh:[100,35],el:[112,40],wr:[126,40],hp:[100,64],kn:[102,86],an:[100,108],toe:[113,108]},
+         dn:{h:[100,41],sh:[96,53],el:[112,55],wr:[128,55],hp:[78,82],kn:[108,80],an:[100,108],toe:[113,108]}},
+  lunge:{up:{h:[100,22],sh:[100,35],el:[100,50],wr:[100,64],hp:[100,64],kn:[102,86],an:[100,108],toe:[112,108]},
+         dn:{h:[100,40],sh:[100,53],el:[100,68],wr:[100,80],hp:[100,82],kn:[124,82],an:[124,108],toe:[136,108],kn2:[86,105],an2:[64,104]}},
+  crunch:{dn:{h:[143,100],sh:[130,104],el:[146,94],wr:[146,102],hp:[80,104],kn:[60,80],an:[40,106],mat:1},
+          up:{h:[133,74],sh:[124,84],el:[140,74],wr:[138,82],hp:[80,104],kn:[60,80],an:[40,106],mat:1}}
+};
+function fig(p,{arrow,box,col='#c6ff3d'}={}){
+  const L=(a,b,w=6,c=col)=>a&&b?`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`:'';
+  let g=`<line x1="5" y1="111" x2="195" y2="111" stroke="#2a2f3a" stroke-width="2"/>`;
+  if(p.mat)g+=`<rect x="20" y="109" width="150" height="4" rx="2" fill="#2a2f3a"/>`;
+  if(box)g+=`<rect x="${box[0]}" y="${box[1]}" width="${box[2]}" height="${111-box[1]}" rx="3" fill="#2a2f3a" stroke="#454c5a"/>`;
+  if(p.kn2)g+=L(p.hp,p.kn2,5,'#7d8a3a')+L(p.kn2,p.an2,5,'#7d8a3a');
+  g+=L(p.hp,p.kn)+L(p.kn,p.an)+(p.toe?L(p.an,p.toe,5):'')+L(p.sh,p.hp,7)+L(p.sh,p.el,5)+L(p.el,p.wr,5);
+  g+=`<circle cx="${p.h[0]}" cy="${p.h[1]}" r="7" fill="${col}"/>`;
+  if(arrow){const[x,y,d]=arrow,t=d==='down'?`M${x} ${y} v14 m-5 -5 l5 5 l5 -5`:`M${x} ${y+14} v-14 m-5 5 l5 -5 l5 5`;g+=`<path d="${t}" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`}
+  return `<svg viewBox="0 0 200 120" preserveAspectRatio="xMidYMid meet">${g}</svg>`;
+}
+function hands(kind){ // top-down hand placement
+  const x={standard:[80,120],wide:[58,142],diamond:[94,106],archer:[40,160]}[kind];
+  let g=`<text x="100" y="22" fill="#8b93a5" font-size="9" text-anchor="middle">view from above</text>
+  <line x1="80" y1="45" x2="120" y2="45" stroke="#8b93a5" stroke-width="3" stroke-linecap="round"/><text x="100" y="38" fill="#8b93a5" font-size="8" text-anchor="middle">shoulders</text>
+  <circle cx="80" cy="45" r="4" fill="#8b93a5"/><circle cx="120" cy="45" r="4" fill="#8b93a5"/>`;
+  x.forEach(v=>g+=`<line x1="${v}" y1="52" x2="${v}" y2="95" stroke="#2a2f3a" stroke-dasharray="3 3"/><ellipse cx="${v}" cy="78" rx="9" ry="13" fill="#c6ff3d"/>`);
+  if(kind==='diamond')g+=`<path d="M100 66 l7 9 l-7 9 l-7 -9z" fill="#0f1115"/>`;
+  g+=`<text x="100" y="108" fill="#8b93a5" font-size="8" text-anchor="middle">hands</text>`;
+  return `<svg viewBox="0 0 200 120" preserveAspectRatio="xMidYMid meet">${g}</svg>`;
+}
+function steps(){
+  const C={pushups:'#c6ff3d',squats:'#4fc1ff',lunges:'#ffb547',crunches:'#ff6bd5'}[cur];
+  if(cur==='squats'){const P=POSES.squat;return[
+    [fig(P.up,{col:C}),'Stand tall, feet shoulder-width, toes slightly out'],
+    [fig(P.dn,{col:C,arrow:[70,60,'down']}),'Hips back and down until thighs are parallel; chest up, knees over toes'],
+    [fig(P.up,{col:C,arrow:[80,60,'up']}),'Drive through heels back to standing']]}
+  if(cur==='lunges'){const P=POSES.lunge;return[
+    [fig(P.up,{col:C}),'Stand tall, hands on hips or by your side'],
+    [fig(P.dn,{col:C,arrow:[76,66,'down']}),'Step forward; lower until both knees are ~90° and back knee nearly touches floor'],
+    [fig(P.up,{col:C,arrow:[80,60,'up']}),'Push off the front foot back to standing; switch legs']]}
+  if(cur==='crunches'){const P=POSES.crunch;return[
+    [fig(P.dn,{col:C}),'Lie back, knees bent, feet flat, fingertips at your temples'],
+    [fig(P.up,{col:C,arrow:[110,70,'up']}),'Curl shoulder blades off the floor — lower back stays down'],
+    [fig(P.dn,{col:C,arrow:[112,80,'down']}),'Lower slowly with control; don’t pull on your neck']]}
+  const k=pv, P={knee:POSES.knee,incline:POSES.incline,decline:POSES.decline,pike:POSES.pike}[k]||POSES.pu;
+  const box=k==='incline'?[132,80,36]:k==='decline'?[22,85,36]:null, o=a=>({col:C,box,arrow:a});
+  const setup={standard:'Hands under shoulders, body in one straight line',knee:'Knees on the floor, straight line from shoulders to knees',
+    incline:'Hands on a bench or bed edge, body straight',decline:'Feet up on a step or bed, hands on floor',
+    wide:'Hands ~1.5× shoulder width, then hold a straight plank',diamond:'Hands together under chest, thumbs and index fingers forming a diamond',
+    pike:'Hips high in an inverted V, hands shoulder-width',archer:'Hands very wide; one arm will bend, the other stays straight'}[k];
+  const first=['wide','diamond','archer'].includes(k)?hands(k):fig(P.top,o());
+  const down={pike:'Bend elbows and lower the top of your head toward the floor',archer:'Shift to one side, bending that arm; keep the other arm straight',
+    diamond:'Lower chest to your hands, elbows tucked close to the body',wide:'Lower chest toward the floor, elbows out at ~60°'}[k]||'Lower your chest to about a fist above the floor, elbows ~45°';
+  return[[first,setup],[fig(P.bot,o([120,k==='pike'?60:k==='incline'?50:70,'down']))+'',down],[fig(P.top,o([120,k==='pike'?60:k==='incline'?50:70,'up'])),'Push back up to straight arms — keep the body line']];
+}
+let guideTimer=0;
+function showGuide(ms=5100){
+  return new Promise(res=>{
+    const g=$('guide'),st=steps(),per=Math.round(ms/st.length);let i=0,done=false;
+    const title=cur==='pushups'?PV[pv].name+' push-up':EX[cur].name.replace(/s$/,'');
+    const fin=()=>{if(done)return;done=true;clearTimeout(guideTimer);g.classList.remove('on');g.onclick=null;res()};
+    const show=()=>{if(i>=st.length)return fin();
+      g.innerHTML=`<div class="gh"><b>${esc(title)}</b><span>Step ${i+1} of ${st.length}</span></div>${st[i][0]}<div class="gc">${esc(st[i][1])}</div>
+      <div class="dots" style="--d:${per}ms">${st.map((_,j)=>`<i class="${j<i?'done':j===i?'now':''}"><b></b></i>`).join('')}</div><button type="button">Skip ›</button>`;
+      i++;guideTimer=setTimeout(show,per)};
+    g.classList.add('on');g.onclick=fin;show();
+  });
+}
+$('guideBtn').onclick=()=>{if(!running)showGuide(7500)};
+
 // ---------- loop ----------
 let running=false,stream=null,facing='user',count=0,state='up',lastRep=0,base=null,raf=0,lastT=-1,sm=null,wake=null,downSince=0;
 const vid=$('vid'),cv=$('cv'),cx=cv.getContext('2d');
@@ -313,13 +412,14 @@ async function start(){
   try{wake=await navigator.wakeLock.request('screen')}catch(e){}
   count=0;state='up';sm=null;base=null;good=0;bad=0;repFaults.clear();partialSeen=false;renderGB();$('form').classList.add('hide');$('count').firstChild.nodeValue=0;
   running=true;$('startBtn').textContent='Stop';$('startBtn').classList.add('stop');$('status').textContent='Get into position…';
+  if($('showGuide').checked){$('status').textContent='Posture guide…';await showGuide();if(!running)return}
   // 3-2-1 countdown
   const cd=$('cd');cd.style.display='grid';
   for(let i=3;i>0;i--){cd.textContent=i;beep(520,80);await new Promise(r=>setTimeout(r,1000));if(!running){cd.style.display='none';return}}
   cd.style.display='none';say('Go');$('status').textContent='Counting '+$('exName').textContent.toLowerCase()+'…';tick();
 }
 function stop(){
-  running=false;cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;
+  running=false;cancelAnimationFrame(raf);clearTimeout(guideTimer);$('guide').classList.remove('on');if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;
   try{wake&&wake.release()}catch(e){}wake=null;
   $('startBtn').textContent='Start';$('startBtn').classList.remove('stop');$('ph').classList.remove('hide');$('cd').style.display='none';
   cx.clearRect(0,0,W,H);$('form').classList.add('hide');$('status').textContent=count?`Saved ${count} ${$('exName').textContent.toLowerCase()}.`:'Ready.';
