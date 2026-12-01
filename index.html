@@ -198,7 +198,7 @@ function renderEx(){
     $('pvRow').innerHTML=v.keys.map(k=>`<button data-v="${k}" class="${k===v.sel?'on':''}">${v.set[k].name}${pd[k]?' · '+(EX[cur].timed?fmt(pd[k]):pd[k]):''}</button>`).join('');
     $('pvTip').textContent=v.set[v.sel].tip}
   $('tUnit').textContent=EX[cur].timed?'sec':'reps';
-  if(!running)$('count').firstChild.nodeValue=EX[cur].timed?'0:00':'0';
+  if(!window.__run)$('count').firstChild.nodeValue=EX[cur].timed?'0:00':'0';
   $('stage').style.setProperty('--c',EX[cur].c);$('exName').textContent=exTitle();$('phHint').textContent=EX[cur].view;
 }
 $('pvRow').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||running)return;if(cur==='planks')plv=b.dataset.v;else pv=b.dataset.v;renderEx()});
@@ -469,7 +469,7 @@ async function start(){
   $('stage').classList.toggle('mirror',facing==='user');$('ph').classList.add('hide');
   try{wake=await navigator.wakeLock.request('screen')}catch(e){}
   count=0;held=0;lastF=0;nextCall=10;tgDone=false;state='up';sm=null;base=null;good=0;bad=0;repFaults.clear();partialSeen=false;renderGB();$('form').classList.add('hide');$('count').firstChild.nodeValue=EX[cur].timed?'0:00':0;
-  running=true;$('startBtn').textContent='Stop';$('startBtn').classList.add('stop');$('status').textContent='Get into position…';
+  running=true;window.__run=true;$('startBtn').textContent='Stop';$('startBtn').classList.add('stop');$('status').textContent='Get into position…';
   if($('showGuide').checked){$('status').textContent='Posture guide…';await showGuide();if(!running)return}
   // 3-2-1 countdown
   const cd=$('cd');cd.style.display='grid';
@@ -477,7 +477,7 @@ async function start(){
   cd.style.display='none';say('Go');$('status').textContent=(EX[cur].timed?'Timing ':'Counting ')+$('exName').textContent.toLowerCase()+'…';lastF=0;tick();
 }
 function stop(){
-  running=false;cancelAnimationFrame(raf);clearTimeout(guideTimer);$('guide').classList.remove('on');if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;
+  running=false;window.__run=false;cancelAnimationFrame(raf);clearTimeout(guideTimer);$('guide').classList.remove('on');if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;
   try{wake&&wake.release()}catch(e){}wake=null;
   $('startBtn').textContent='Start';$('startBtn').classList.remove('stop');$('ph').classList.remove('hide');$('cd').style.display='none';
   cx.clearRect(0,0,W,H);$('form').classList.add('hide');
