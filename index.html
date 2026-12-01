@@ -46,7 +46,8 @@ font:800 17px "Barlow Condensed",sans-serif;cursor:pointer;min-height:64px}
 .form.ok{background:#1fae5bee;color:#fff}.form.bad{background:#e5402ff0;color:#fff;animation:pulse .5s}
 @keyframes pulse{0%{transform:scale(1.04)}100%{transform:scale(1)}}
 .cd{position:absolute;inset:0;display:none;place-items:center;font:800 140px "Barlow Condensed";color:var(--acc);background:#0008}
-.ph{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:var(--mute)}
+.ph{position:absolute;inset:0;display:grid;place-items:end center;text-align:center;padding:24px 24px 40px;color:var(--mute);background:#000}
+.stage:has(.ph:not(.hide)) .hud{opacity:.35}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;align-items:center}
 .row .grow{flex:1}
 label.s{font-size:14px;color:var(--mute);display:flex;align-items:center;gap:6px}
@@ -85,7 +86,7 @@ textarea{width:100%;min-height:90px;background:var(--bg);color:var(--ink);border
   <div class="stage" id="stage">
     <video id="vid" playsinline muted></video>
     <canvas id="cv"></canvas>
-    <div class="ph" id="ph">Pick an exercise, prop phone up, tap <b>&nbsp;Start&nbsp;</b>.<br><br>Camera view: <span id="phHint"></span></div>
+    <div class="ph" id="ph"><div>Prop your phone up, then tap <b>Start</b>.<br><br>Camera view: <span id="phHint"></span></div></div>
     <div class="hud"><div class="count" id="count">0<small id="exName"></small></div><div class="phase" id="phase">—<br><span id="ang"></span></div></div>
     <div class="form hide" id="form" role="status" aria-live="polite"></div>
     <div class="cd" id="cd">3</div>
@@ -100,7 +101,8 @@ textarea{width:100%;min-height:90px;background:var(--bg);color:var(--ink);border
     <label class="s"><input type="checkbox" id="skel" checked> Skeleton</label>
     <label class="s"><input type="checkbox" id="strict"> Strict (skip bad reps)</label>
     <span class="note" id="gb">✓ 0 good · ⚠ 0 flagged</span>
-    <span class="note grow" id="status">Loading pose model…</span>
+    </div>
+  <div class="row"><span class="note grow" id="status">Loading pose model…</span>
   </div>
   <h2 style="font-size:22px;margin-top:8px">Today</h2>
   <div class="today" id="todayTiles"></div>
