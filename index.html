@@ -28,7 +28,7 @@ nav button.on{background:var(--acc);color:#111;border-color:var(--acc)}
 main{padding:0 16px 24px;max-width:720px;margin:0 auto}
 .ex{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:12px}
 .ex button{background:var(--card);border:2px solid var(--line);border-radius:14px;color:var(--ink);padding:10px 2px;
-font:800 16px "Barlow Condensed",sans-serif;cursor:pointer;min-height:64px}
+font:800 15px "Barlow Condensed",sans-serif;cursor:pointer;min-height:64px;overflow-wrap:anywhere}
 .ex button small{display:block;font:600 12px Inter,sans-serif;color:var(--mute)}
 .ex button.on{border-color:var(--c);color:var(--c)}
 .pv{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:4px}
@@ -198,6 +198,7 @@ function renderEx(){
     $('pvRow').innerHTML=v.keys.map(k=>`<button data-v="${k}" class="${k===v.sel?'on':''}">${v.set[k].name}${pd[k]?' · '+(EX[cur].timed?fmt(pd[k]):pd[k]):''}</button>`).join('');
     $('pvTip').textContent=v.set[v.sel].tip}
   $('tUnit').textContent=EX[cur].timed?'sec':'reps';
+  if(!running)$('count').firstChild.nodeValue=EX[cur].timed?'0:00':'0';
   $('stage').style.setProperty('--c',EX[cur].c);$('exName').textContent=exTitle();$('phHint').textContent=EX[cur].view;
 }
 $('pvRow').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||running)return;if(cur==='planks')plv=b.dataset.v;else pv=b.dataset.v;renderEx()});
