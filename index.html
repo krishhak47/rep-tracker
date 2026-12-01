@@ -327,7 +327,7 @@ function fig(p,{arrow,box,col='#c6ff3d'}={}){
   let g=`<line x1="5" y1="111" x2="195" y2="111" stroke="#2a2f3a" stroke-width="2"/>`;
   if(p.mat)g+=`<rect x="20" y="109" width="150" height="4" rx="2" fill="#2a2f3a"/>`;
   if(box)g+=`<rect x="${box[0]}" y="${box[1]}" width="${box[2]}" height="${111-box[1]}" rx="3" fill="#2a2f3a" stroke="#454c5a"/>`;
-  if(p.ghost){const q=p.ghost,Lg=(a,b)=>`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#ff6b4a" stroke-width="4" stroke-dasharray="4 4" stroke-linecap="round" opacity=".8"/>`;g+=Lg(q.sh,q.hp)+Lg(q.hp,q.kn||q.an)+(q.kn?Lg(q.kn,q.an):'')+`<text x="${q.hp[0]}" y="${q.hp[1]+14}" fill="#ff6b4a" font-size="9" text-anchor="middle">✗ sagging</text>`}
+  if(p.ghost){const q=p.ghost,Lg=(a,b)=>`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#ff6b4a" stroke-width="4" stroke-dasharray="4 4" stroke-linecap="round" opacity=".8"/>`;g+=Lg(q.sh,q.hp)+Lg(q.hp,q.kn||q.an)+(q.kn?Lg(q.kn,q.an):'')+`<text x="${q.hp[0]}" y="${Math.min(118,q.hp[1]+14)}" fill="#ff6b4a" font-size="9" text-anchor="middle">✗ sagging</text>`}
   if(p.a2)g+=L(p.sh,p.a2,5);
   if(p.kn2)g+=L(p.hp,p.kn2,5,'#7d8a3a')+L(p.kn2,p.an2,5,'#7d8a3a');
   g+=L(p.hp,p.kn)+L(p.kn,p.an)+(p.toe?L(p.an,p.toe,5):'')+L(p.sh,p.hp,7)+L(p.sh,p.el,5)+L(p.el,p.wr,5);
