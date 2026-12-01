@@ -11,7 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0f1115;--card:#181b22;--line:#2a2f3a;--ink:#eef1f6;--mute:#8b93a5;--acc:#c6ff3d;--warn:#ff6b4a;
---push:#c6ff3d;--squat:#4fc1ff;--lunge:#ffb547;--crunch:#ff6bd5}
+--push:#c6ff3d;--plank:#a08bff;--squat:#4fc1ff;--lunge:#ffb547;--crunch:#ff6bd5}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;
 padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
@@ -26,14 +26,14 @@ nav button.on{background:var(--acc);color:#111;border-color:var(--acc)}
 .btn.stop{background:var(--warn);border-color:var(--warn);color:#111}
 .btn:focus-visible,nav button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 main{padding:0 16px 24px;max-width:720px;margin:0 auto}
-.ex{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
-.ex button{background:var(--card);border:2px solid var(--line);border-radius:14px;color:var(--ink);padding:10px 4px;
-font:800 17px "Barlow Condensed",sans-serif;cursor:pointer;min-height:64px}
+.ex{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.ex button{background:var(--card);border:2px solid var(--line);border-radius:14px;color:var(--ink);padding:10px 2px;
+font:800 16px "Barlow Condensed",sans-serif;cursor:pointer;min-height:64px}
 .ex button small{display:block;font:600 12px Inter,sans-serif;color:var(--mute)}
 .ex button.on{border-color:var(--c);color:var(--c)}
 .pv{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:4px}
 .pv button{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Inter,sans-serif}
-.pv button.on{background:var(--push);color:#111;border-color:var(--push)}
+.pv button.on{background:var(--c,var(--push));color:#111;border-color:var(--c,var(--push))}
 #pvTip{margin:0 0 10px}
 .stage{position:relative;background:#000;border-radius:18px;overflow:hidden;aspect-ratio:3/4;max-height:70vh;margin:0 auto}
 .stage video,.stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -66,7 +66,7 @@ font:800 17px "Barlow Condensed",sans-serif;cursor:pointer;min-height:64px}
 .row .grow{flex:1}
 label.s{font-size:14px;color:var(--mute);display:flex;align-items:center;gap:6px}
 input[type=number]{width:72px;min-height:44px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0 8px;font-size:16px}
-.today{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
+.today{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:8px}
 .tile{background:var(--card);border-radius:14px;padding:10px;border-top:3px solid var(--c)}
 .tile .big{font-size:34px;line-height:1}
 .tile .lab{font-size:12px;color:var(--mute)}
@@ -75,7 +75,7 @@ input[type=number]{width:72px;min-height:44px;background:var(--card);color:var(-
 .adj{display:flex;gap:4px;margin-top:6px}.adj button{flex:1;min-height:34px;background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:8px;font-size:16px}
 section.card{background:var(--card);border-radius:16px;padding:14px;margin:12px 0}
 section.card h2{font-size:22px;margin-bottom:8px}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .stats div{text-align:center}.stats .big{font-size:36px;color:var(--acc)}.stats span{font-size:12px;color:var(--mute)}
 .chart{position:relative;height:220px}.chart svg{position:absolute;inset:0;width:100%;height:100%}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
@@ -110,7 +110,7 @@ textarea{width:100%;min-height:90px;background:var(--bg);color:var(--ink);border
     <button class="btn pri grow" id="startBtn">Start</button>
     <button class="btn" id="flipBtn" title="Switch camera">Flip cam</button>
     <button class="btn" id="guideBtn">Guide</button>
-    <label class="s">Target <input type="number" id="target" min="0" value="0"></label>
+    <label class="s">Target <input type="number" id="target" min="0" value="0"> <span id="tUnit">reps</span></label>
   </div>
   <div class="row">
     <label class="s"><input type="checkbox" id="showGuide" checked> Guide before set</label>
@@ -130,6 +130,7 @@ textarea{width:100%;min-height:90px;background:var(--bg);color:var(--ink);border
   <section class="card"><div class="stats" id="stats"></div></section>
   <section class="card"><h2>Last 30 days</h2><div class="legend" id="legend"></div><div class="chart" id="chart"><svg id="svg"></svg></div></section>
   <section class="card"><h2>Push-up variations</h2><div style="overflow-x:auto"><table id="pvTab"></table></div></section>
+  <section class="card"><h2>Plank variations</h2><div style="overflow-x:auto"><table id="plvTab"></table></div></section>
   <section class="card"><h2>Daily goals</h2><div class="row" id="goals"></div></section>
   <section class="card"><h2>History</h2><div style="overflow-x:auto"><table id="hist"></table></div></section>
   <section class="card"><h2>Backup</h2>
@@ -146,9 +147,12 @@ const EX={
   pushups:{name:'Push-ups',c:'var(--push)',view:'side-on, whole body in frame, phone at floor level',goal:30},
   squats:{name:'Squats',c:'var(--squat)',view:'side-on or front, hips to feet in frame',goal:40},
   lunges:{name:'Lunges',c:'var(--lunge)',view:'side-on, whole body in frame',goal:30},
-  crunches:{name:'Crunches',c:'var(--crunch)',view:'side-on, lying down, phone on floor in landscape-ish view',goal:30}
+  crunches:{name:'Crunches',c:'var(--crunch)',view:'side-on, lying down, phone on floor in landscape-ish view',goal:30},
+  planks:{name:'Planks',c:'var(--plank)',view:'side-on, whole body in frame, phone at floor level (side plank: face the camera)',goal:60,timed:true}
 };
-const KEYS=Object.keys(EX);
+const KEYS=Object.keys(EX),REPK=KEYS.filter(k=>!EX[k].timed);
+const COL={pushups:'#c6ff3d',squats:'#4fc1ff',lunges:'#ffb547',crunches:'#ff6bd5',planks:'#a08bff'};
+const fmt=t=>{t=Math.round(t||0);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 const PV={
   standard:{name:'Standard',th:[95,150,130],tip:'Hands under shoulders, body in one straight line'},
   knee:{name:'Knee',th:[95,150,130],tip:'Knees on the floor, straight line from shoulders to knees'},
@@ -160,6 +164,17 @@ const PV={
   archer:{name:'Archer',th:[95,150,130],tip:'Very wide hands, bend one arm while the other stays straight — face camera'}
 };
 const PVK=Object.keys(PV);let pv='standard';
+const PLV={
+  forearm:{name:'Forearm',tip:'Elbows under shoulders, forearms on floor, body straight head to heels'},
+  high:{name:'High (full)',tip:'Straight arms, hands under shoulders — top of a push-up'},
+  knee:{name:'Knee',tip:'Forearms and knees down, straight line shoulders to knees'},
+  side:{name:'Side',tip:'One forearm down, stack feet, lift hips — face the camera'},
+  sidehigh:{name:'Side (straight arm)',tip:'One straight arm under shoulder, feet stacked, hips up — face the camera'},
+  reverse:{name:'Reverse',tip:'Face up, hands under shoulders, heels down, lift hips into a straight line'}
+};
+const PLVK=Object.keys(PLV);let plv='forearm';
+const VAR=()=>cur==='pushups'?{set:PV,keys:PVK,sel:pv,dk:'pv'}:cur==='planks'?{set:PLV,keys:PLVK,sel:plv,dk:'plv'}:null;
+const exTitle=()=>cur==='pushups'?PV[pv].name+' push-ups':cur==='planks'?PLV[plv].name+' plank':EX[cur].name;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -169,27 +184,29 @@ let DB={days:{},goals:{}};
 function load(){try{const j=JSON.parse(localStorage.getItem('repTracker')||'null');if(j&&j.days)DB=j}catch(e){}
   KEYS.forEach(k=>{if(DB.goals[k]==null)DB.goals[k]=EX[k].goal})}
 function save(){try{localStorage.setItem('repTracker',JSON.stringify(DB))}catch(e){}}
-function day(d=today()){return DB.days[d]||(DB.days[d]={pushups:0,squats:0,lunges:0,crunches:0})}
+function day(d=today()){const x=DB.days[d]||(DB.days[d]={});KEYS.forEach(k=>{if(x[k]==null)x[k]=0});return x}
 load();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 
 // ---------- UI: exercise buttons & tiles ----------
 let cur='pushups';
 function renderEx(){
-  $('exBtns').innerHTML=KEYS.map(k=>`<button data-k="${k}" style="--c:${EX[k].c}" class="${k===cur?'on':''}">${EX[k].name}<small>${day()[k]} today</small></button>`).join('');
-  const pd=day().pv||{};
-  $('pvRow').classList.toggle('hide',cur!=='pushups');$('pvTip').classList.toggle('hide',cur!=='pushups');
-  $('pvRow').innerHTML=PVK.map(k=>`<button data-v="${k}" class="${k===pv?'on':''}">${PV[k].name}${pd[k]?' · '+pd[k]:''}</button>`).join('');
-  $('pvTip').textContent=PV[pv].tip;
-  $('stage').style.setProperty('--c',EX[cur].c);$('exName').textContent=cur==='pushups'?PV[pv].name+' push-ups':EX[cur].name;$('phHint').textContent=EX[cur].view;
+  const d=day(),val=k=>EX[k].timed?fmt(d[k]):d[k];
+  $('exBtns').innerHTML=KEYS.map(k=>`<button data-k="${k}" style="--c:${EX[k].c}" class="${k===cur?'on':''}">${EX[k].name}<small>${val(k)} today</small></button>`).join('');
+  const v=VAR();$('pvRow').classList.toggle('hide',!v);$('pvTip').classList.toggle('hide',!v);
+  if(v){const pd=d[v.dk]||{};$('pvRow').style.setProperty('--c',EX[cur].c);
+    $('pvRow').innerHTML=v.keys.map(k=>`<button data-v="${k}" class="${k===v.sel?'on':''}">${v.set[k].name}${pd[k]?' · '+(EX[cur].timed?fmt(pd[k]):pd[k]):''}</button>`).join('');
+    $('pvTip').textContent=v.set[v.sel].tip}
+  $('tUnit').textContent=EX[cur].timed?'sec':'reps';
+  $('stage').style.setProperty('--c',EX[cur].c);$('exName').textContent=exTitle();$('phHint').textContent=EX[cur].view;
 }
-$('pvRow').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||running)return;pv=b.dataset.v;renderEx()});
+$('pvRow').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||running)return;if(cur==='planks')plv=b.dataset.v;else pv=b.dataset.v;renderEx()});
 $('exBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||running)return;cur=b.dataset.k;renderEx()});
 function renderToday(){
   const d=day();
   $('todayTiles').innerHTML=KEYS.map(k=>{const g=DB.goals[k]||1,p=Math.min(100,d[k]/g*100);
-    return `<div class="tile" style="--c:${EX[k].c}"><div class="big">${d[k]}</div><div class="lab">${EX[k].name} · goal ${g}</div>
-    <div class="bar"><i style="width:${p}%"></i></div><div class="adj"><button data-k="${k}" data-d="-1">−</button><button data-k="${k}" data-d="1">+</button></div></div>`}).join('');
+    return `<div class="tile" style="--c:${EX[k].c}"><div class="big">${EX[k].timed?fmt(d[k]):d[k]}</div><div class="lab">${EX[k].name} · goal ${EX[k].timed?fmt(g):g}</div>
+    <div class="bar"><i style="width:${p}%"></i></div><div class="adj"><button data-k="${k}" data-d="${EX[k].timed?-5:-1}">−</button><button data-k="${k}" data-d="${EX[k].timed?5:1}">+</button></div></div>`}).join('');
   renderEx();
 }
 $('todayTiles').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=day();d[b.dataset.k]=Math.max(0,d[b.dataset.k]+ +b.dataset.d);save();renderToday()});
@@ -255,7 +272,18 @@ const RULES={
     const rel=lift-base,kn=ang(hp,P(l,s.kn),P(l,s.an));
     if(rel>60)f.push('Too high — that is a sit-up; curl shoulders only');
     if(kn>140)f.push('Bend your knees, feet flat');
-    return {m:rel,label:`curl ${rel|0}°`,down:rel>22,up:rel<10,partial:rel>12,vis:s.vis,f,shallow:'Small curl — lift shoulder blades off floor'}}
+    return {m:rel,label:`curl ${rel|0}°`,down:rel>22,up:rel<10,partial:rel>12,vis:s.vis,f,shallow:'Small curl — lift shoulder blades off floor'}},
+  planks(l){const s=side(l),sh=P(l,s.sh),hp=P(l,s.hp),el=P(l,s.el),wr=P(l,s.wr),end=plv==='knee'?P(l,s.kn):P(l,s.an),f=[];
+    const body=ang(sh,hp,end),tilt=Math.atan2(Math.abs(end.y-sh.y),Math.abs(end.x-sh.x))*180/Math.PI;
+    const inPos=tilt<45&&body>115&&Math.abs(end.x-sh.x)>W*.15;
+    if(inPos){
+      if(body<160){const yl=sh.y+(end.y-sh.y)*(hp.x-sh.x)/((end.x-sh.x)||1),low=hp.y>yl;
+        f.push(plv==='reverse'||plv.startsWith('side')?(low?'Lift your hips — straight line':'Hips too high — lower into a straight line'):(low?'Hips sagging — squeeze glutes and brace':'Hips too high — lower into a straight line'))}
+      const e=ang(sh,el,wr),ua=Math.hypot(sh.x-el.x,sh.y-el.y);
+      if((plv==='high'||plv==='reverse'||plv==='sidehigh')&&e<150)f.push('Lock your arms straight');
+      if((plv==='forearm'||plv==='knee')&&Math.abs(el.x-sh.x)>ua*.6)f.push('Elbows directly under shoulders');
+    }
+    return {inPos,f,vis:s.vis,label:`body ${body|0}° · tilt ${tilt|0}°`}}
 };
 
 // ---------- form feedback ----------
@@ -284,6 +312,13 @@ const POSES={
          dn:{h:[100,41],sh:[96,53],el:[112,55],wr:[128,55],hp:[78,82],kn:[108,80],an:[100,108],toe:[113,108]}},
   lunge:{up:{h:[100,22],sh:[100,35],el:[100,50],wr:[100,64],hp:[100,64],kn:[102,86],an:[100,108],toe:[112,108]},
          dn:{h:[100,40],sh:[100,53],el:[100,68],wr:[100,80],hp:[100,82],kn:[124,82],an:[124,108],toe:[136,108],kn2:[86,105],an2:[64,104]}},
+  plank:{
+    forearm:{h:[163,78],sh:[150,84],el:[150,108],wr:[174,108],hp:[100,91],kn:[70,96],an:[40,100]},
+    high:{h:[163,71],sh:[150,77],el:[150,93],wr:[150,108],hp:[100,87],kn:[70,93],an:[40,100]},
+    knee:{h:[163,78],sh:[150,84],el:[150,108],wr:[174,108],hp:[113,97],kn:[80,108],an:[55,92]},
+    side:{h:[160,64],sh:[150,74],el:[150,108],wr:[166,108],hp:[100,84],kn:[70,92],an:[40,104],a2:[150,44]},
+    sidehigh:{h:[160,58],sh:[150,68],el:[150,88],wr:[150,108],hp:[100,82],kn:[70,92],an:[40,104],a2:[150,38]},
+    reverse:{h:[160,64],sh:[150,76],el:[150,92],wr:[150,108],hp:[100,86],kn:[70,93],an:[40,104],toe:[38,93]}},
   crunch:{dn:{h:[143,100],sh:[130,104],el:[146,94],wr:[146,102],hp:[80,104],kn:[60,80],an:[40,106],mat:1},
           up:{h:[133,74],sh:[124,84],el:[140,74],wr:[138,82],hp:[80,104],kn:[60,80],an:[40,106],mat:1}}
 };
@@ -292,6 +327,8 @@ function fig(p,{arrow,box,col='#c6ff3d'}={}){
   let g=`<line x1="5" y1="111" x2="195" y2="111" stroke="#2a2f3a" stroke-width="2"/>`;
   if(p.mat)g+=`<rect x="20" y="109" width="150" height="4" rx="2" fill="#2a2f3a"/>`;
   if(box)g+=`<rect x="${box[0]}" y="${box[1]}" width="${box[2]}" height="${111-box[1]}" rx="3" fill="#2a2f3a" stroke="#454c5a"/>`;
+  if(p.ghost){const q=p.ghost,Lg=(a,b)=>`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#ff6b4a" stroke-width="4" stroke-dasharray="4 4" stroke-linecap="round" opacity=".8"/>`;g+=Lg(q.sh,q.hp)+Lg(q.hp,q.kn||q.an)+(q.kn?Lg(q.kn,q.an):'')+`<text x="${q.hp[0]}" y="${q.hp[1]+14}" fill="#ff6b4a" font-size="9" text-anchor="middle">✗ sagging</text>`}
+  if(p.a2)g+=L(p.sh,p.a2,5);
   if(p.kn2)g+=L(p.hp,p.kn2,5,'#7d8a3a')+L(p.kn2,p.an2,5,'#7d8a3a');
   g+=L(p.hp,p.kn)+L(p.kn,p.an)+(p.toe?L(p.an,p.toe,5):'')+L(p.sh,p.hp,7)+L(p.sh,p.el,5)+L(p.el,p.wr,5);
   g+=`<circle cx="${p.h[0]}" cy="${p.h[1]}" r="7" fill="${col}"/>`;
@@ -309,7 +346,7 @@ function hands(kind){ // top-down hand placement
   return `<svg viewBox="0 0 200 120" preserveAspectRatio="xMidYMid meet">${g}</svg>`;
 }
 function steps(){
-  const C={pushups:'#c6ff3d',squats:'#4fc1ff',lunges:'#ffb547',crunches:'#ff6bd5'}[cur];
+  const C=COL[cur];
   if(cur==='squats'){const P=POSES.squat;return[
     [fig(P.up,{col:C}),'Stand tall, feet shoulder-width, toes slightly out'],
     [fig(P.dn,{col:C,arrow:[70,60,'down']}),'Hips back and down until thighs are parallel; chest up, knees over toes'],
@@ -322,6 +359,10 @@ function steps(){
     [fig(P.dn,{col:C}),'Lie back, knees bent, feet flat, fingertips at your temples'],
     [fig(P.up,{col:C,arrow:[110,70,'up']}),'Curl shoulder blades off the floor — lower back stays down'],
     [fig(P.dn,{col:C,arrow:[112,80,'down']}),'Lower slowly with control; don’t pull on your neck']]}
+  if(cur==='planks'){const p=POSES.plank[plv],sag={sh:p.sh,hp:[p.hp[0],p.hp[1]+12],kn:plv==='knee'?null:[p.kn[0],p.kn[1]+5],an:plv==='knee'?p.kn:p.an};
+    return[[fig(p,{col:C}),PLV[plv].tip],
+      [fig({...p,ghost:sag},{col:C}),plv==='reverse'?'Squeeze glutes, push hips up — one straight line, don\u2019t let them drop':'Brace your core and squeeze glutes — one straight line, hips don\u2019t sag or pike'],
+      [fig(p,{col:C}),'Breathe steadily and hold. The timer runs only while your form is good']]}
   const k=pv, P={knee:POSES.knee,incline:POSES.incline,decline:POSES.decline,pike:POSES.pike}[k]||POSES.pu;
   const box=k==='incline'?[132,80,36]:k==='decline'?[22,85,36]:null, o=a=>({col:C,box,arrow:a});
   const setup={standard:'Hands under shoulders, body in one straight line',knee:'Knees on the floor, straight line from shoulders to knees',
@@ -337,7 +378,7 @@ let guideTimer=0;
 function showGuide(ms=5100){
   return new Promise(res=>{
     const g=$('guide'),st=steps(),per=Math.round(ms/st.length);let i=0,done=false;
-    const title=cur==='pushups'?PV[pv].name+' push-up':EX[cur].name.replace(/s$/,'');
+    const title=exTitle().replace(/s$/,'');
     const fin=()=>{if(done)return;done=true;clearTimeout(guideTimer);g.classList.remove('on');g.onclick=null;res()};
     const show=()=>{if(i>=st.length)return fin();
       g.innerHTML=`<div class="gh"><b>${esc(title)}</b><span>Step ${i+1} of ${st.length}</span></div>${st[i][0]}<div class="gc">${esc(st[i][1])}</div>
@@ -347,6 +388,18 @@ function showGuide(ms=5100){
   });
 }
 $('guideBtn').onclick=()=>{if(!running)showGuide(7500)};
+
+// ---------- plank hold timer: only counts while in position with good form ----------
+let held=0,lastF=0,nextCall=10,tgDone=false;
+function plankTick(o){
+  const now=performance.now(),dt=lastF?Math.min(.25,(now-lastF)/1000):0;lastF=now;
+  if(!o.inPos){$('phase').innerHTML='⏸ PAUSED<br><span>get into plank position</span>';badge(false,'Get into position — timer paused');return}
+  if(o.f.length){warn(o.f[0]+' (paused)');repFaults.add(o.f[0]);$('phase').innerHTML='⏸ FIX FORM<br><span>'+esc(o.label)+'</span>';return}
+  held+=dt;$('count').firstChild.nodeValue=fmt(held);$('phase').innerHTML='● HOLDING<br><span>'+esc(o.label)+'</span>';
+  if(now-lastWarn>1200)badge(true,'Good form — hold it');
+  if(held>=nextCall){say(nextCall+' seconds');nextCall+=10}
+  const tg=+$('target').value||0;if(tg&&!tgDone&&held>=tg){tgDone=true;beep(660,150);setTimeout(()=>beep(990,250),180);say('Target done')}
+}
 
 // ---------- loop ----------
 let running=false,stream=null,facing='user',count=0,state='up',lastRep=0,base=null,raf=0,lastT=-1,sm=null,wake=null,downSince=0;
@@ -359,7 +412,7 @@ function beep(f=880,ms=120){try{const a=beep.ctx||(beep.ctx=new AudioContext()),
 function draw(l){
   cx.clearRect(0,0,W,H);if(!l||!$('skel').checked)return;
   cx.lineWidth=Math.max(3,W/160);
-  const col={pushups:'#c6ff3d',squats:'#4fc1ff',lunges:'#ffb547',crunches:'#ff6bd5'}[cur];
+  const col=COL[cur];
   cx.strokeStyle=col;cx.fillStyle='#fff';
   CONN.forEach(([a,b])=>{if((l[a].visibility??1)<.4||(l[b].visibility??1)<.4)return;cx.beginPath();cx.moveTo(l[a].x*W,l[a].y*H);cx.lineTo(l[b].x*W,l[b].y*H);cx.stroke()});
   [11,12,13,14,15,16,23,24,25,26,27,28].forEach(i=>{if((l[i].visibility??1)<.4)return;cx.beginPath();cx.arc(l[i].x*W,l[i].y*H,W/120,0,7);cx.fill()});
@@ -372,6 +425,7 @@ function tick(){
   if(!l){$('phase').innerHTML='No body found<br><span>step back / more light</span>';return}
   const o=RULES[cur](l);
   if(o.vis<.5){$('phase').innerHTML='Body not fully visible<br><span>turn side-on, show full body</span>';return}
+  if(cur==='planks'){plankTick(o);return}
   // smooth the metric, then apply this exercise's thresholds to the smoothed value
   sm=sm==null?o.m:sm*.6+o.m*.4;
   const lo=cur==='crunches'?-sm:sm, th={pushups:PV[pv].th,squats:[105,155,140],lunges:[110,150,135],crunches:[-22,-10,-12]}[cur];
@@ -410,20 +464,23 @@ async function start(){
   vid.srcObject=stream;await vid.play();W=cv.width=vid.videoWidth;H=cv.height=vid.videoHeight;
   $('stage').classList.toggle('mirror',facing==='user');$('ph').classList.add('hide');
   try{wake=await navigator.wakeLock.request('screen')}catch(e){}
-  count=0;state='up';sm=null;base=null;good=0;bad=0;repFaults.clear();partialSeen=false;renderGB();$('form').classList.add('hide');$('count').firstChild.nodeValue=0;
+  count=0;held=0;lastF=0;nextCall=10;tgDone=false;state='up';sm=null;base=null;good=0;bad=0;repFaults.clear();partialSeen=false;renderGB();$('form').classList.add('hide');$('count').firstChild.nodeValue=EX[cur].timed?'0:00':0;
   running=true;$('startBtn').textContent='Stop';$('startBtn').classList.add('stop');$('status').textContent='Get into position…';
   if($('showGuide').checked){$('status').textContent='Posture guide…';await showGuide();if(!running)return}
   // 3-2-1 countdown
   const cd=$('cd');cd.style.display='grid';
   for(let i=3;i>0;i--){cd.textContent=i;beep(520,80);await new Promise(r=>setTimeout(r,1000));if(!running){cd.style.display='none';return}}
-  cd.style.display='none';say('Go');$('status').textContent='Counting '+$('exName').textContent.toLowerCase()+'…';tick();
+  cd.style.display='none';say('Go');$('status').textContent=(EX[cur].timed?'Timing ':'Counting ')+$('exName').textContent.toLowerCase()+'…';lastF=0;tick();
 }
 function stop(){
   running=false;cancelAnimationFrame(raf);clearTimeout(guideTimer);$('guide').classList.remove('on');if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;
   try{wake&&wake.release()}catch(e){}wake=null;
   $('startBtn').textContent='Start';$('startBtn').classList.remove('stop');$('ph').classList.remove('hide');$('cd').style.display='none';
-  cx.clearRect(0,0,W,H);$('form').classList.add('hide');$('status').textContent=count?`Saved ${count} ${$('exName').textContent.toLowerCase()}.`:'Ready.';
-  if(count){const d=day();(d.sessions||(d.sessions=[])).push({ex:cur,v:cur==='pushups'?pv:undefined,n:count,t:Date.now()});save()}
+  cx.clearRect(0,0,W,H);$('form').classList.add('hide');
+  if(cur==='planks'&&held>=1){const d=day(),sec=Math.round(held);d.planks+=sec;(d.plv||(d.plv={}))[plv]=(d.plv[plv]||0)+sec;
+    (d.sessions||(d.sessions=[])).push({ex:cur,v:plv,sec,t:Date.now()});save();renderToday();$('status').textContent=`Saved ${fmt(sec)} ${exTitle().toLowerCase()}.`}
+  else{$('status').textContent=count?`Saved ${count} ${$('exName').textContent.toLowerCase()}.`:'Ready.';
+  if(count){const d=day();(d.sessions||(d.sessions=[])).push({ex:cur,v:cur==='pushups'?pv:undefined,n:count,t:Date.now()});save()}}
 }
 $('startBtn').onclick=()=>running?stop():start();
 $('flipBtn').onclick=async()=>{facing=facing==='user'?'environment':'user';if(running){stop();start()}};
@@ -431,27 +488,30 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)st
 
 // ---------- progress ----------
 function dates(n){const out=[];const d=new Date();for(let i=n-1;i>=0;i--){const x=new Date(d);x.setDate(d.getDate()-i);out.push(x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'))}return out}
-const tot=d=>d?KEYS.reduce((s,k)=>s+(d[k]||0),0):0;
-function streak(){let s=0;const ds=dates(400).reverse();for(let i=0;i<ds.length;i++){const t=tot(DB.days[ds[i]]);if(t>0)s++;else if(i===0)continue;else break}return s}
+const tot=d=>d?REPK.reduce((s,k)=>s+(d[k]||0),0):0,active=d=>tot(d)+((d&&d.planks)||0);
+function streak(){let s=0;const ds=dates(400).reverse();for(let i=0;i<ds.length;i++){const t=active(DB.days[ds[i]]);if(t>0)s++;else if(i===0)continue;else break}return s}
 function renderProg(){
   const all=Object.values(DB.days).reduce((s,d)=>s+tot(d),0),week=dates(7).reduce((s,k)=>s+tot(DB.days[k]),0);
-  $('stats').innerHTML=`<div><div class="big">${streak()}</div><span>day streak</span></div><div><div class="big">${week}</div><span>reps, 7 days</span></div><div><div class="big">${all}</div><span>reps all time</span></div>`;
-  $('legend').innerHTML=KEYS.map(k=>`<span style="--c:${EX[k].c}"><b></b>${EX[k].name}</span>`).join('');
-  $('goals').innerHTML=KEYS.map(k=>`<label class="s">${EX[k].name} <input type="number" min="1" data-k="${k}" value="${DB.goals[k]}"></label>`).join('');
-  const rows=Object.keys(DB.days).sort().reverse().filter(k=>tot(DB.days[k])>0);
-  $('hist').innerHTML='<tr><th>Date</th>'+KEYS.map(k=>`<th>${EX[k].name}</th>`).join('')+'<th>Total</th></tr>'+
-    (rows.length?rows.map(k=>`<tr><td>${esc(k)}</td>${KEYS.map(e=>`<td>${+DB.days[k][e]||0}</td>`).join('')}<td><b>${tot(DB.days[k])}</b></td></tr>`).join(''):`<tr><td colspan="6" style="text-align:center;color:var(--mute)">No workouts yet — your first set will show here.</td></tr>`);
+  const pw=dates(7).reduce((s,k)=>s+((DB.days[k]||{}).planks||0),0);
+  $('stats').innerHTML=`<div><div class="big">${streak()}</div><span>day streak</span></div><div><div class="big">${week}</div><span>reps, 7 days</span></div><div><div class="big">${fmt(pw)}</div><span>plank, 7 days</span></div><div><div class="big">${all}</div><span>reps all time</span></div>`;
+  $('legend').innerHTML=REPK.map(k=>`<span style="--c:${EX[k].c}"><b></b>${EX[k].name}</span>`).join('');
+  $('goals').innerHTML=KEYS.map(k=>`<label class="s">${EX[k].name}${EX[k].timed?' (sec)':''} <input type="number" min="1" data-k="${k}" value="${DB.goals[k]}"></label>`).join('');
+  const rows=Object.keys(DB.days).sort().reverse().filter(k=>active(DB.days[k])>0);
+  $('hist').innerHTML='<tr><th>Date</th>'+KEYS.map(k=>`<th>${EX[k].name}</th>`).join('')+'<th>Total reps</th></tr>'+
+    (rows.length?rows.map(k=>`<tr><td>${esc(k)}</td>${KEYS.map(e=>`<td>${EX[e].timed?fmt(DB.days[k][e]):(+DB.days[k][e]||0)}</td>`).join('')}<td><b>${tot(DB.days[k])}</b></td></tr>`).join(''):`<tr><td colspan="7" style="text-align:center;color:var(--mute)">No workouts yet — your first set will show here.</td></tr>`);
   const sumPV=(ds,k)=>ds.reduce((a,d)=>a+(((DB.days[d]||{}).pv||{})[k]||0),0),allD=Object.keys(DB.days),wk=dates(7);
   $('pvTab').innerHTML='<tr><th>Variation</th><th>Today</th><th>7 days</th><th>All time</th></tr>'+PVK.map(k=>`<tr><td>${PV[k].name}</td><td>${sumPV([today()],k)}</td><td>${sumPV(wk,k)}</td><td>${sumPV(allD,k)}</td></tr>`).join('');
+  const sumPL=(ds,k)=>ds.reduce((a,d)=>a+(((DB.days[d]||{}).plv||{})[k]||0),0),best=k=>Math.max(0,...Object.values(DB.days).flatMap(d=>(d.sessions||[]).filter(x=>x.ex==='planks'&&x.v===k).map(x=>x.sec)));
+  $('plvTab').innerHTML='<tr><th>Variation</th><th>Today</th><th>7 days</th><th>Best hold</th></tr>'+PLVK.map(k=>`<tr><td>${PLV[k].name}</td><td>${fmt(sumPL([today()],k))}</td><td>${fmt(sumPL(wk,k))}</td><td>${fmt(best(k))}</td></tr>`).join('');
   drawChart();
 }
 $('goals').addEventListener('change',e=>{const i=e.target;if(i.dataset.k){DB.goals[i.dataset.k]=Math.max(1,+i.value||1);save();renderToday()}});
 const svg=$('svg');
 function drawChart(){
-  const w=svg.clientWidth,h=svg.clientHeight;if(!w)return;const ds=dates(30),cols={pushups:'#c6ff3d',squats:'#4fc1ff',lunges:'#ffb547',crunches:'#ff6bd5'};
+  const w=svg.clientWidth,h=svg.clientHeight;if(!w)return;const ds=dates(30),cols=COL;
   const max=Math.max(10,...ds.map(d=>tot(DB.days[d]))),pad=22,bw=(w-pad)/30;let s='';
   [0,.5,1].forEach(f=>{const y=h-pad-(h-pad-8)*f;s+=`<line x1="${pad}" x2="${w}" y1="${y}" y2="${y}" stroke="#2a2f3a"/><text x="0" y="${y+4}" fill="#8b93a5" font-size="11">${Math.round(max*f)}</text>`});
-  ds.forEach((d,i)=>{let y=h-pad;const x=pad+i*bw+1;KEYS.forEach(k=>{const v=(DB.days[d]||{})[k]||0;if(!v)return;const bh=(h-pad-8)*v/max;y-=bh;s+=`<rect x="${x}" y="${y}" width="${Math.max(1,bw-2)}" height="${bh}" fill="${cols[k]}"/>`});
+  ds.forEach((d,i)=>{let y=h-pad;const x=pad+i*bw+1;REPK.forEach(k=>{const v=(DB.days[d]||{})[k]||0;if(!v)return;const bh=(h-pad-8)*v/max;y-=bh;s+=`<rect x="${x}" y="${y}" width="${Math.max(1,bw-2)}" height="${bh}" fill="${cols[k]}"/>`});
     if(i%(w<520?10:5)===0||i===29)s+=`<text x="${x}" y="${h-6}" fill="#8b93a5" font-size="11">${d.slice(5)}</text>`});
   svg.innerHTML=s;
 }
@@ -460,7 +520,7 @@ const ro=new ResizeObserver(drawChart);ro.observe(svg);
 // ---------- backup ----------
 async function copy(t){$('io').value=t;try{await navigator.clipboard.writeText(t);$('status').textContent='Copied.'}catch(e){$('io').select()}}
 $('expBtn').onclick=()=>copy(JSON.stringify(DB));
-$('csvBtn').onclick=()=>copy('date,'+KEYS.join(',')+'\n'+Object.keys(DB.days).sort().map(d=>d+','+KEYS.map(k=>DB.days[d][k]||0).join(',')).join('\n'));
+$('csvBtn').onclick=()=>copy('date,'+KEYS.map(k=>EX[k].timed?k+'_sec':k).join(',')+'\n'+Object.keys(DB.days).sort().map(d=>d+','+KEYS.map(k=>DB.days[d][k]||0).join(',')).join('\n'));
 $('impBtn').onclick=()=>{try{const j=JSON.parse($('io').value);if(!j.days)throw 0;DB=j;load();save();renderToday();renderProg();$('io').value='Restored ✓'}catch(e){$('io').value='Not valid backup text.'}};
 }
 </script>
